@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gram Bank - Customer</title><link rel="stylesheet" href="css/style.css"></head>
+<body>
+<header><h1 data-i18n>Gram Bank</h1><div><span id="who"></span> <button class="ghost" onclick="toggleLang()">हिंदी / EN</button> <button class="ghost" onclick="logout()" data-i18n>Logout</button></div></header>
+<nav id="nav"></nav>
+<main>
+<section id="s-dash" class="card"><h2 data-i18n>Home</h2><div id="accbox"></div><div id="rulesbox" class="rules"></div><h3 data-i18n>Last 10 Transactions</h3><div id="mini"></div></section>
+
+<section id="s-transfer" class="card" style="display:none"><h2 data-i18n>Transfer</h2>
+  <label data-i18n>Account Number</label><input id="t_to" placeholder="e.g. VB100002">
+  <button class="ghost" onclick="startScan('t_to')">Scan QR (camera)</button> <label class="filebtn">Upload QR picture<input type="file" accept="image/*" style="display:none" onchange="scanFile(this,'t_to')"></label>
+  <label data-i18n>Amount</label><input id="t_amt" type="number" min="1">
+  <label data-i18n>Remark</label><input id="t_rem">
+  <button onclick="transfer()" data-i18n>Send Money</button></section>
+
+<section id="s-qr" class="card" style="display:none"><h2>My QR</h2>
+  <p class="muted">Show this QR to the person who wants to send you money. It has only your account number, so scanning it never takes money.</p>
+  <canvas id="qr_card"></canvas><br>
+  <button onclick="downloadQr()">Download QR</button> <button class="ghost" onclick="window.print()">Print</button></section>
+
+<section id="s-statement" class="card" style="display:none"><h2 data-i18n>Statement</h2>
+  <button onclick="window.print()" data-i18n>Print Passbook</button> <button onclick="downloadPdf('/customer/passbook/pdf','passbook.pdf')">Download PDF</button><div id="stmt"></div></section>
+
+<section id="s-loans" class="card" style="display:none"><h2 data-i18n>Apply for Loan</h2>
+  <div class="calc"><h3>KCC Loan Limit Calculator (Kisan)</h3>
+    <div class="grid"><div><label>Crop (Fasal)</label><select id="kc_crop"></select></div>
+    <div><label>Land (acres)</label><input id="kc_acres" type="number" step="0.1" min="0.1" placeholder="e.g. 2.5"></div></div>
+    <button onclick="kccCalc()">Check my KCC limit</button><div id="kc_out" class="calcout"></div>
+    <p class="muted" style="font-size:12px">Demo values per acre. Not the official RBI scale of finance.</p></div>
+  <label data-i18n>Loan Type</label>
+  <select id="ln_type" onchange="loanTypeChanged()">
+    <option value="KCC">Kisan Credit Card (KCC) - pay after harvest</option>
+    <option value="GOLD">Gold Loan</option><option value="PERSONAL">Personal Loan</option></select>
+  <label data-i18n>Amount</label><input id="ln_amt" type="number">
+  <label data-i18n>Months</label><input id="ln_months" type="number" value="12">
+  <div id="kccrow"><label>Crop (Fasal)</label><select id="ln_crop"></select><label>Land (acres)</label><input id="ln_acres" type="number" step="0.1" min="0.1"></div>
+  <div id="seasonrow"><label data-i18n>Crop Season</label><select id="ln_season"><option>Kharif</option><option>Rabi</option><option>Zaid</option></select></div>
+  <label data-i18n>Purpose</label><input id="ln_purpose">
+  <button class="ghost" onclick="previewLoan()">Show EMI</button> <button onclick="applyLoan()" data-i18n>Submit</button>
+  <div id="ln_preview" class="calcout"></div>
+  <h3 style="margin-top:24px" data-i18n>My Loans</h3><div id="loanlist"></div></section>
+
+<section id="s-fd" class="card" style="display:none"><h2 data-i18n>Fixed Deposit</h2>
+  <label data-i18n>Amount</label><input id="fd_amt" type="number">
+  <label data-i18n>Months</label><input id="fd_months" type="number" value="12">
+  <p class="muted">Rates: below 12 months 6.00% | 12-23 months 6.75% | 24+ months 7.00% (compounded quarterly)</p>
+  <button onclick="openFd()">Open FD</button><div id="fdlist" style="margin-top:16px"></div></section>
+
+<section id="s-complaints" class="card" style="display:none"><h2 data-i18n>Complaints</h2>
+  <textarea id="cm_msg" rows="3" placeholder="Write your complaint / feedback"></textarea>
+  <button onclick="addComplaint()" data-i18n>Submit</button><div id="cmlist" style="margin-top:16px"></div></section>
+
+<section id="s-voice" class="card" style="display:none"><h2 data-i18n>Voice Assistant</h2>
+  <p class="muted">माइक दबाकर बोलिए: "बैलेंस बताओ", "स्टेटमेंट", "लोन", "एफडी", "खाता नंबर"</p>
+  <div class="vwrap"><button id="micbtn" class="mic" onclick="toggleMic()">&#127908;</button><div id="vstatus" class="muted">माइक दबाकर बोलिए</div></div>
+  <div class="chips">
+    <button onclick="handleCommand('बैलेंस बताओ')">बैलेंस</button><button onclick="handleCommand('स्टेटमेंट')">स्टेटमेंट</button>
+    <button onclick="handleCommand('लोन')">लोन</button><button onclick="handleCommand('एफडी')">एफडी</button><button onclick="handleCommand('खाता नंबर')">खाता नंबर</button>
+  </div>
+  <div id="vlog" class="vlog"></div>
+  <input id="vtext" placeholder="या यहाँ लिखकर पूछें और Enter दबाएँ" onkeydown="if(event.key==='Enter'){handleCommand(this.value);this.value=''}">
+  <p class="muted" style="font-size:13px">यह सहायक सिर्फ जानकारी बताता है (पैसे नहीं भेजता), इसलिए सुरक्षित है। माइक के लिए Chrome और इंटरनेट चाहिए।</p></section>
+
+<section id="s-profile" class="card" style="display:none"><h2 data-i18n>Profile</h2>
+  <div id="pinfo"></div>
+  <label data-i18n>Address</label><input id="pf_addr"><label data-i18n>Nominee</label><input id="pf_nom">
+  <button onclick="saveProfile()" data-i18n>Save</button>
+  <h3 style="margin-top:24px">Change Password</h3>
+  <label>Old password</label><input id="pw_old" type="password" autocomplete="current-password">
+  <label>New password (min 6 characters)</label><input id="pw_new" type="password" autocomplete="new-password">
+  <button onclick="changePw()">Change Password</button></section>
+</main>
+<div id="scanbox" class="scanbox"><b>Point the camera at a Gram Bank QR</b><video id="qr_video" playsinline muted></video><br><button class="red" onclick="stopScan()">Stop</button></div>
+<script src="js/app.js"></script>
+<script src="js/qrcode.js"></script>
+<script src="js/jsQR.js"></script>
+<script src="js/qr.js"></script>
+<script src="js/voice.js"></script>
+<script src="js/customer.js"></script>
+</body></html>

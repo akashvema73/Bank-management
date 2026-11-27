@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gram Bank</title><link rel="stylesheet" href="css/style.css"></head>
+<body class="center">
+<div class="card login">
+  <div class="top"><h1 data-i18n>Gram Bank</h1><button class="ghost" onclick="toggleLang()">हिंदी / EN</button></div>
+  <div class="tabs"><button id="t1" class="on" onclick="tab(1)" data-i18n>Login</button><button id="t2" onclick="tab(2)" data-i18n>Open Account</button></div>
+
+  <div id="p1">
+    <label data-i18n>Mobile Number</label><input id="l_user" placeholder="Mobile number / admin / employee">
+    <label data-i18n>Password</label><input id="l_pass" type="password">
+    <button onclick="login()" data-i18n>Login</button>
+  </div>
+
+  <div id="p2" style="display:none">
+    <label data-i18n>Full Name</label><input id="r_name">
+    <label data-i18n>Mobile Number</label><input id="r_mobile" maxlength="10">
+    <label data-i18n>Aadhaar Number</label><input id="r_aadhaar" maxlength="12">
+    <label data-i18n>Address</label><input id="r_addr">
+    <label data-i18n>Nominee</label><input id="r_nom">
+    <label data-i18n>Account Type</label>
+    <select id="r_type" onchange="$('shgrow').style.display=this.value==='SHG'?'block':'none'">
+      <option value="SAVINGS">Savings Account</option>
+      <option value="JANDHAN">Jan Dhan (Zero Balance)</option>
+      <option value="SHG">SHG (Self Help Group) Account</option>
+    </select>
+    <div id="shgrow" style="display:none"><label>SHG Group Name</label><input id="r_shg"></div>
+    <label data-i18n>Password</label><input id="r_pass" type="password" placeholder="min 6 characters">
+    <button onclick="register()" data-i18n>Submit</button>
+  </div>
+</div>
+<script src="js/app.js"></script>
+<script>
+function tab(n){ $('p1').style.display=n==1?'block':'none'; $('p2').style.display=n==2?'block':'none'; $('t1').classList.toggle('on',n==1); $('t2').classList.toggle('on',n==2); }
+function login(){ run(async()=>{
+  const r=await api('/auth/login','POST',{username:$('l_user').value,password:$('l_pass').value});
+  localStorage.setItem('token',r.token); localStorage.setItem('role',r.role); localStorage.setItem('name',r.name);
+  location.href = r.role==='CUSTOMER' ? '/customer.html' : '/staff.html';
+});}
+function register(){ run(async()=>{
+  const r=await api('/auth/register','POST',{fullName:$('r_name').value,mobile:$('r_mobile').value,aadhaar:$('r_aadhaar').value,address:$('r_addr').value,nominee:$('r_nom').value,accountType:$('r_type').value,shgName:$('r_shg').value,password:$('r_pass').value});
+  flash(r.message); tab(1); $('l_user').value=$('r_mobile').value;
+});}
+</script></body></html>

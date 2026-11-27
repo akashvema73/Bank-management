@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gram Bank - Staff</title><link rel="stylesheet" href="css/style.css"></head>
+<body>
+<header><h1 data-i18n>Gram Bank</h1><div><span id="who"></span> <button class="ghost" onclick="toggleLang()">हिंदी / EN</button> <button class="ghost" onclick="logout()" data-i18n>Logout</button></div></header>
+<nav id="nav"></nav>
+<main>
+<section id="s-pending" class="card"><h2 data-i18n>Pending Accounts</h2><p class="muted">Verify Aadhaar / KYC before approving.</p><div id="pendlist"></div></section>
+
+<section id="s-customers" class="card" style="display:none"><h2 data-i18n>Customers</h2>
+  <input id="q" placeholder="Name / mobile / account number" onkeyup="loadCustomers()"><div id="custlist" style="margin-top:12px"></div></section>
+
+<section id="s-cash" class="card" style="display:none"><h2 data-i18n>Cash Counter</h2>
+  <p class="muted">Use this for counter work and for Bank Mitra doorstep banking.</p>
+  <div class="grid">
+   <div><label data-i18n>Account Number</label><input id="c_acc" placeholder="VB100001"><button class="ghost" onclick="startScan('c_acc')">Scan QR</button></div>
+   <div><label data-i18n>Amount</label><input id="c_amt" type="number"></div>
+   <div><label>Scheme name (for scheme credit)</label><select id="c_scheme"><option>PM-Kisan</option><option>Old Age Pension</option><option>Scholarship</option><option>Jan Dhan Benefit</option><option>MGNREGA Wages</option></select></div>
+  </div>
+  <button onclick="cash('DEPOSIT')" data-i18n>Deposit</button>
+  <button class="red" onclick="cash('WITHDRAW')" data-i18n>Withdraw</button>
+  <button onclick="cash('SCHEME')" data-i18n>Govt Scheme Credit</button></section>
+
+<section id="s-passbook" class="card" style="display:none"><h2 data-i18n>Passbook</h2>
+  <input id="pb_acc" placeholder="Account number"> <button class="ghost" onclick="startScan('pb_acc')">Scan QR</button><button onclick="passbook()" data-i18n>Search</button>
+  <button class="ghost" onclick="window.print()" data-i18n>Print Passbook</button> <button class="ghost" onclick="pdfPassbook()">Download PDF</button><div id="pblist"></div></section>
+
+<section id="s-loans" class="card" style="display:none"><h2>Loan Approvals</h2><div id="loanlist"></div></section>
+<section id="s-complaints" class="card" style="display:none"><h2 data-i18n>Complaints</h2><div id="cmlist"></div></section>
+<section id="s-report" class="card" style="display:none"><h2 data-i18n>Reports</h2><div id="rep"></div></section>
+<section id="s-alerts" class="card" style="display:none"><h2>Fraud / Suspicious Alerts</h2>
+  <p class="muted">Flagged when: amount is large, almost the whole balance is taken out, or 3+ debits happen within 10 minutes. This is a rule-based alert. The money is not blocked.</p><div id="alertlist"></div></section>
+<section id="s-rules" class="card" style="display:none"><h2>Rules and Interest</h2><div id="ruleslist"></div>
+  <button onclick="runInterest()">Credit this month's interest</button></section>
+<section id="s-password" class="card" style="display:none"><h2>Change Password</h2>
+  <label>Old password</label><input id="pw_old" type="password" autocomplete="current-password">
+  <label>New password (min 6 characters)</label><input id="pw_new" type="password" autocomplete="new-password">
+  <button onclick="changePw()">Change Password</button></section>
+<section id="s-audit" class="card" style="display:none"><h2 data-i18n>Audit Log</h2><div id="audlist"></div></section>
+<section id="s-employees" class="card" style="display:none"><h2 data-i18n>Employees</h2>
+  <label>Full name</label><input id="e_name"><label>Username</label><input id="e_user"><label>Mobile</label><input id="e_mob"><label data-i18n>Password</label><input id="e_pass" type="password">
+  <button onclick="addEmp()">Create Employee</button><h3 style="margin-top:24px">Staff list</h3><div id="emplist"></div></section>
+</main>
+<div id="scanbox" class="scanbox"><b>Point the camera at a Gram Bank QR</b><video id="qr_video" playsinline muted></video><br><button class="red" onclick="stopScan()">Stop</button></div>
+<script src="js/app.js"></script>
+<script src="js/jsQR.js"></script>
+<script src="js/qr.js"></script>
+<script src="js/staff.js"></script>
+</body></html>
